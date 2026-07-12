@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP Vault — 20+ Production-Ready MCP Servers for Claude &amp; Cursor</title>
+<meta name="description" content="Stop building MCP servers from scratch. Get 20+ pre-configured, production-ready servers for Claude, Cursor, and any MCP client. Connect in under 30 seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        violet: {
+          50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 600: '#7c3aed', 700: '#6d28d9',
+        },
+      },
+    }
+  }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #ffffff; color: #111827; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- Gradient text ---------- */
+  .grad-text {
+    background: linear-gradient(90deg, #7c3aed 0%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* ---------- Hero radial ---------- */
+  .hero-bg {
+    background: radial-gradient(ellipse at top, #f5f3ff 0%, #ffffff 50%, #ffffff 100%);
+  }
+
+  /* ---------- Premium card ---------- */
+  .card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 10px 40px rgba(0,0,0,0.04);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #ddd6fe;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 20px 60px rgba(124,58,237,0.08);
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-primary {
+    background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.35), 0 1px 3px rgba(0,0,0,0.1);
+    transition: filter .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px rgba(124,58,237,0.45), 0 2px 6px rgba(0,0,0,0.12);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    color: #374151;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .btn-secondary:hover { background: #f9fafb; box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-1px); }
+  .btn-outline {
+    background: #ffffff;
+    border: 1.5px solid #ddd6fe;
+    color: #7c3aed;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background .3s ease, border-color .3s ease, transform .3s ease;
+  }
+  .btn-outline:hover { background: #f5f3ff; border-color: #7c3aed; transform: translateY(-1px); }
+
+  /* ---------- Section divider ---------- */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #e5e7eb 50%, transparent 100%);
+  }
+
+  /* ---------- Pulsing dot ---------- */
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.75); }
+  }
+  .pulse-dot { animation: pulse-dot 2s cubic-bezier(.4,0,.6,1) infinite; }
+
+  @keyframes ping-ring {
+    0% { transform: scale(1); opacity: .6; }
+    75%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+  .ping-ring { animation: ping-ring 2s cubic-bezier(0,0,.2,1) infinite; }
+
+  /* ---------- Terminal ---------- */
+  .terminal-line { display: none; }
+  .terminal-line.visible { display: block; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .cursor-blink {
+    display: inline-block;
+    width: 8px; height: 16px;
+    background: #a78bfa;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    border-radius: 1px;
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .terminal-line { display: block !important; }
+  }
+
+  /* ---------- FAQ accordion ---------- */
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .4s ease, padding .4s ease;
+  }
+  .faq-item.open .faq-answer { max-height: 300px; }
+  .faq-icon { transition: transform .3s ease; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+  /* ---------- Navbar states ---------- */
+  #navbar { transition: background .3s ease, box-shadow .3s ease, border-color .3s ease; border-bottom: 1px solid transparent; }
+  #navbar.scrolled {
+    background: rgba(255,255,255,.8);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid #f3f4f6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  /* ---------- Mobile drawer ---------- */
+  #drawer { transform: translateX(100%); transition: transform .35s cubic-bezier(.4,0,.2,1); }
+  #drawer.open { transform: translateX(0); }
+  #overlay { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+  #overlay.open { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Floating card bob ---------- */
+  @keyframes float-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-bob { animation: float-bob 5s ease-in-out infinite; }
+
+  /* ---------- Countdown box ---------- */
+  .count-box {
+    background: #ffffff;
+    border: 1px solid #ddd6fe;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(124,58,237,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Syntax colors ---------- */
+  .tok-v { color: #a78bfa; }   /* violet */
+  .tok-c { color: #22d3ee; }   /* cyan */
+  .tok-g { color: #4ade80; }   /* green */
+  .tok-y { color: #fbbf24; }   /* yellow */
+  .tok-m { color: #6b7280; }   /* muted */
+  .tok-w { color: #e5e7eb; }   /* white-ish */
+</style>
+</head>
+<body>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 h-16">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+      <span>🛡️</span><span class="grad-text">MCP Vault</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-500">
+      <a href="#features" class="hover:text-gray-900 transition-colors">Features</a>
+      <a href="#servers" class="hover:text-gray-900 transition-colors">Servers</a>
+      <a href="#pricing" class="hover:text-gray-900 transition-colors">Pricing</a>
+      <a href="#faq" class="hover:text-gray-900 transition-colors">FAQ</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="https://checkout.dodopayments.com/buy/pdt_0NixxWyQeagvDMXgP8kim?quantity=1" class="btn-primary hidden md:inline-flex items-center px-5 py-2.5 text-sm">Get Access — $99</a>
+      <button id="hamburger" class="md:hidden p-2 -mr-2 text-gray-700" aria-label="Open menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile drawer -->
+<div id="overlay" class="fixed inset-0 bg-black/20 z-50 md:hidden"></div>
+<div id="drawer" class="fixed top-0 right-0 bottom-0 w-72 bg-white z-50 shadow-2xl md:hidden flex flex-col p-6">
+  <div class="flex items-center justify-between mb-8">
+    <span class="text-lg font-extrabold grad-text">🛡️ MCP Vault</span>
+    <button id="drawer-close" class="p-2 -mr-2 text-gray-500" aria-label="Close menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="flex flex-col gap-1 text-base font-medium text-gray-700">
+    <a href="#features" class="drawer-link py-3 px-3 rounded-xl hover:bg-gray-50">Features</a>
+    <a href="#servers" class="drawer-link py-3 px-3 rounded-xl hover:bg-gray-50">Servers</a>
+    <a href="#pricing" class="drawer-link py-3 px-3 rounded-xl hover:bg-gray-50">Pricing</a>
+    <a href="#faq" class="drawer-link py-3 px-3 rounded-xl hover:bg-gray-50">FAQ</a>
+  </div>
+  <a href="https://checkout.dodopayments.com/buy/pdt_0NixxWyQeagvDMXgP8kim?quantity=1" class="btn-primary mt-auto text-center px-5 py-3.5">Get Access — $99</a>
+</div>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero-bg min-h-screen flex items-center pt-24 pb-16">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 w-full">
+    <div class="grid lg:grid-cols-5 gap-12 lg:gap-8 items-center">
+
+      <!-- Left: content (60%) -->
+      <div class="lg:col-span-3">
+        <div class="inline-flex items-center gap-2 bg-violet-50 text-violet-700 border border-violet-100 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
+          <span class="relative flex h-2 w-2">
+            <span class="ping-ring absolute inline-flex h-full w-full rounded-full bg-violet-600"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-violet-600"></span>
+          </span>
+          20+ Production-Ready Servers
+        </div>
+
+        <h1 class="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-gray-900 leading-[1.05]">
+          MCP Servers That<br><span class="grad-text">Just Work</span>
+        </h1>
+
+        <p class="mt-6 text-lg md:text-xl text-gray-500 max-w-xl leading-relaxed">
+          Stop building MCP servers from scratch. Get 20+ pre-configured, production-ready servers for Claude, Cursor, and any MCP client. Connect Slack, Notion, Stripe, and more in under 30 seconds.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-600 font-medium">
+          <span class="flex items-center gap-1.5">⭐ 4.9/5 from 300+ developers</span>
+          <span class="flex items-center gap-1.5">🔥 2,100+ servers deployed</span>
+          <span class="flex items-center gap-1.5">🛡️ 30-day money-back guarantee</span>
+        </div>
+
+        <div class="mt-10 flex flex-col sm:flex-row gap-4">
+          <a href="https://checkout.dodopayments.com/buy/pdt_0NixxWyQeagvDMXgP8kim?quantity=1" class="btn-primary inline-flex items-center justify-center text-lg py-4 px-8">
+            Get Lifetime Access — $99
+          </a>
+          <a href="#features" class="btn-secondary inline-flex items-center justify-center text-lg py-4 px-8">
+            <svg class="mr-2" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72L19 12 8 5.14z"/></svg>
+            Watch Demo
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: terminal (40%) -->
+      <div class="lg:col-span-2 relative">
+        <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden text-left">
+          <div class="flex items-center gap-2 px-4 py-3 bg-gray-800/80 border-b border-white/5">
+            <span class="w-3 h-3 rounded-full bg-red-400"></span>
+            <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+            <span class="w-3 h-3 rounded-full bg-green-400"></span>
+            <span class="ml-3 text-xs text-gray-400 font-mono">mcp-vault — bash</span>
+          </div>
+          <div id="terminal" class="p-5 font-mono text-[13px] leading-relaxed min-h-[320px]">
+            <div class="terminal-line"><span class="tok-m">$</span> <span class="tok-w">npx mcp-vault install</span> <span class="tok-v">slack</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Downloaded slack-mcp-server</span> <span class="tok-c">v2.1.0</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Verified SHA-256 checksum</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Installed claude.md context</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Connected to Slack workspace</span></div>
+            <div class="terminal-line">&nbsp;</div>
+            <div class="terminal-line"><span class="tok-m">$</span> <span class="tok-w">npx mcp-vault install</span> <span class="tok-v">notion</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Downloaded notion-mcp-server</span> <span class="tok-c">v1.8.2</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Auto-configured OAuth flow</span></div>
+            <div class="terminal-line"><span class="tok-g">✓</span> <span class="tok-w">Ready in Claude/Cursor</span></div>
+            <div class="terminal-line">&nbsp;</div>
+            <div class="terminal-line"><span class="tok-m">$</span> <span class="tok-w">npx mcp-vault list</span> <span class="cursor-blink"></span></div>
+          </div>
+        </div>
+
+        <!-- Floating card -->
+        <div class="float-bob absolute -bottom-6 -right-2 sm:-right-6 bg-white shadow-lg rounded-xl p-4 flex items-center gap-3 border border-gray-100">
+          <span class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center text-xl">⚡</span>
+          <div>
+            <div class="font-bold text-gray-900 text-sm">30s Setup</div>
+            <div class="text-xs text-gray-500">Average install time</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<div class="divider"></div>
+
+<!-- ==================== PROBLEM ==================== -->
+<section class="bg-gray-50 py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Building MCP Servers Is a Time-Sucking Nightmare</h2>
+      <p class="mt-5 text-lg text-gray-500 leading-relaxed">You wanted to ship features. Instead, you're drowning in OAuth flows, API schemas, and Claude context files.</p>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div class="card p-8 reveal">
+        <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-2xl mb-5">😤</div>
+        <h3 class="text-xl font-bold text-gray-900">OAuth Hell</h3>
+        <p class="mt-2 text-gray-500 leading-relaxed">Hours debugging token refresh flows, scopes, and redirect URIs. Every. Single. Time.</p>
+      </div>
+      <div class="card p-8 reveal">
+        <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-2xl mb-5">📉</div>
+        <h3 class="text-xl font-bold text-gray-900">Schema Archaeology</h3>
+        <p class="mt-2 text-gray-500 leading-relaxed">Digging through API docs to build MCP-compatible schemas. Then redoing it when the API changes.</p>
+      </div>
+      <div class="card p-8 reveal">
+        <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-2xl mb-5">🧩</div>
+        <h3 class="text-xl font-bold text-gray-900">Context Engineering</h3>
+        <p class="mt-2 text-gray-500 leading-relaxed">Writing claude.md files that actually make Claude understand your schema. Trial and error forever.</p>
+      </div>
+      <div class="card p-8 reveal">
+        <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-2xl mb-5">👤</div>
+        <h3 class="text-xl font-bold text-gray-900">Maintenance Burden</h3>
+        <p class="mt-2 text-gray-500 leading-relaxed">API breaks, auth expires, schemas drift. Now you're maintaining 12 servers instead of shipping.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== SOLUTION ==================== -->
+<section id="features" class="bg-white py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="text-sm font-semibold text-violet-600 uppercase tracking-widest mb-3">Plug. Connect. Ship.</div>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">A Living Connection, Not Dead Code</h2>
+    </div>
+
+    <!-- Block 1 -->
+    <div class="mt-20 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal">
+        <h3 class="text-3xl font-bold text-gray-900">One Command. Any Server.</h3>
+        <p class="mt-4 text-lg text-gray-500 leading-relaxed">No cloning repos. No npm installs. No config files. Just run <code class="font-mono text-sm bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md">npx mcp-vault install [server]</code> and you're connected.</p>
+        <ul class="mt-6 space-y-3 text-gray-700">
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Zero global dependencies</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Auto-detects your MCP client</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Node 18+ compatible</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-3 bg-gray-800/80 border-b border-white/5">
+            <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-green-400"></span>
+          </div>
+          <div class="p-5 font-mono text-[13px] leading-relaxed">
+            <div><span class="tok-m">$</span> <span class="tok-w">npx mcp-vault install</span> <span class="tok-v">stripe</span></div>
+            <div class="mt-2"><span class="tok-g">✓</span> <span class="tok-w">Downloaded stripe-mcp-server</span> <span class="tok-c">v3.0.1</span></div>
+            <div><span class="tok-g">✓</span> <span class="tok-w">Detected client:</span> <span class="tok-c">Claude Desktop</span></div>
+            <div><span class="tok-g">✓</span> <span class="tok-w">Config merged — nothing overwritten</span></div>
+            <div class="mt-2"><span class="tok-y">★</span> <span class="tok-w">Connected in</span> <span class="tok-g">28.4s</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 2 -->
+    <div class="mt-24 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal order-2 lg:order-1">
+        <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-3 bg-gray-800/80 border-b border-white/5">
+            <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-green-400"></span>
+            <span class="ml-3 text-xs text-gray-400 font-mono">claude.md</span>
+          </div>
+          <div class="p-5 font-mono text-[13px] leading-relaxed">
+            <div><span class="tok-v"># Slack MCP Server</span></div>
+            <div class="mt-2"><span class="tok-c">## Available Tools</span></div>
+            <div><span class="tok-w">- </span><span class="tok-g">send_message</span><span class="tok-m">(channel, text)</span></div>
+            <div><span class="tok-w">- </span><span class="tok-g">list_channels</span><span class="tok-m">(limit?)</span></div>
+            <div><span class="tok-w">- </span><span class="tok-g">search_history</span><span class="tok-m">(query, days)</span></div>
+            <div class="mt-2"><span class="tok-c">## Usage Patterns</span></div>
+            <div><span class="tok-m">Always resolve channel names to</span></div>
+            <div><span class="tok-m">IDs before sending. Rate limit:</span></div>
+            <div><span class="tok-m">1 msg/sec — batch with care.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal order-1 lg:order-2">
+        <h3 class="text-3xl font-bold text-gray-900">Claude Understands Instantly</h3>
+        <p class="mt-4 text-lg text-gray-500 leading-relaxed">Every server ships with a hand-crafted claude.md context file. Claude knows exactly what tools are available, what parameters they need, and how to use them.</p>
+        <ul class="mt-6 space-y-3 text-gray-700">
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Schema-aware context engineering</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Usage patterns and best practices</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Error handling guidelines</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Block 3 -->
+    <div class="mt-24 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal">
+        <h3 class="text-3xl font-bold text-gray-900">Auto-Updates, Zero Maintenance</h3>
+        <p class="mt-4 text-lg text-gray-500 leading-relaxed">When an API changes or a new feature drops, we update the server. You run <code class="font-mono text-sm bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md">mcp-vault update</code> and get the latest version.</p>
+        <ul class="mt-6 space-y-3 text-gray-700">
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Semantic versioning</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Breaking change protection</li>
+          <li class="flex items-center gap-3"><span class="w-6 h-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>Changelog summaries</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-3 bg-gray-800/80 border-b border-white/5">
+            <span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-green-400"></span>
+          </div>
+          <div class="p-5 font-mono text-[13px] leading-relaxed">
+            <div><span class="tok-m">$</span> <span class="tok-w">npx mcp-vault update</span></div>
+            <div class="mt-2"><span class="tok-g">↑</span> <span class="tok-w">slack</span> <span class="tok-m">v2.1.0 →</span> <span class="tok-c">v2.2.0</span></div>
+            <div><span class="tok-g">↑</span> <span class="tok-w">notion</span> <span class="tok-m">v1.8.2 →</span> <span class="tok-c">v1.9.0</span></div>
+            <div><span class="tok-g">↑</span> <span class="tok-w">stripe</span> <span class="tok-m">v3.0.1 →</span> <span class="tok-c">v3.1.0</span></div>
+            <div class="mt-2"><span class="tok-y">i</span> <span class="tok-m">slack v2.2.0: new</span> <span class="tok-g">canvas_create</span> <span class="tok-m">tool</span></div>
+            <div><span class="tok-g">✓</span> <span class="tok-w">3 servers updated, 0 breaking changes</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== SERVERS GRID ==================== -->
+<section id="servers" class="bg-gray-50 py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="text-sm font-semibold text-violet-600 uppercase tracking-widest mb-3">20+ Servers Ready</div>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Connect Everything in Your Stack</h2>
+    </div>
+
+    <div class="mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">💬</div><h3 class="font-bold text-gray-900">Slack</h3><p class="text-sm text-gray-500 mt-1">Send messages, search history, manage channels.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">📝</div><h3 class="font-bold text-gray-900">Notion</h3><p class="text-sm text-gray-500 mt-1">Query databases, create pages, sync docs.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">💳</div><h3 class="font-bold text-gray-900">Stripe</h3><p class="text-sm text-gray-500 mt-1">Customers, invoices, subscriptions, refunds.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">📧</div><h3 class="font-bold text-gray-900">Gmail</h3><p class="text-sm text-gray-500 mt-1">Read, draft, and label email with full search.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">📅</div><h3 class="font-bold text-gray-900">Google Calendar</h3><p class="text-sm text-gray-500 mt-1">Schedule meetings, check availability.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">🐘</div><h3 class="font-bold text-gray-900">PostgreSQL</h3><p class="text-sm text-gray-500 mt-1">Safe queries, schema inspection, migrations.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">🐙</div><h3 class="font-bold text-gray-900">GitHub</h3><p class="text-sm text-gray-500 mt-1">PRs, issues, CI status, code search.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">☁️</div><h3 class="font-bold text-gray-900">AWS</h3><p class="text-sm text-gray-500 mt-1">S3, Lambda, CloudWatch logs at your fingertips.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">📐</div><h3 class="font-bold text-gray-900">Linear</h3><p class="text-sm text-gray-500 mt-1">Create issues, update cycles, track projects.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">🎨</div><h3 class="font-bold text-gray-900">Figma</h3><p class="text-sm text-gray-500 mt-1">Read designs, export assets, inspect layers.</p></div>
+      <div class="card p-6 reveal"><div class="text-3xl mb-3">🗂️</div><h3 class="font-bold text-gray-900">Airtable</h3><p class="text-sm text-gray-500 mt-1">Bases, records, and views — fully typed.</p></div>
+      <div class="card p-6 reveal border-dashed"><div class="text-3xl mb-3">➕</div><h3 class="font-bold text-gray-900">+8 More</h3><p class="text-sm text-gray-500 mt-1">Discord, Jira, Supabase, Vercel, and more.</p></div>
+    </div>
+
+    <div class="mt-16 reveal">
+      <div class="card p-8 md:p-10 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 text-center">
+        <div><div class="text-4xl md:text-5xl font-extrabold grad-text">20+</div><div class="mt-1 text-sm text-gray-500 font-medium">servers</div></div>
+        <div class="hidden md:block w-px h-12 bg-gray-200"></div>
+        <div><div class="text-4xl md:text-5xl font-extrabold grad-text">50+</div><div class="mt-1 text-sm text-gray-500 font-medium">tools</div></div>
+        <div class="hidden md:block w-px h-12 bg-gray-200"></div>
+        <div><div class="text-4xl md:text-5xl font-extrabold grad-text">100%</div><div class="mt-1 text-sm text-gray-500 font-medium">production-ready</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== SOCIAL PROOF ==================== -->
+<section class="bg-white py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <div class="text-sm font-semibold text-violet-600 uppercase tracking-widest mb-3">Loved by Builders</div>
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Loved by Developers Who Ship Fast</h2>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-3 gap-6">
+      <div class="card p-8 reveal shadow-sm">
+        <div class="text-yellow-400 text-lg tracking-wider">★★★★★</div>
+        <p class="mt-4 text-gray-700 leading-relaxed">"I spent 3 days trying to build a Notion MCP server. With MCP Vault, it was literally 30 seconds."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold">A</span>
+          <div><div class="font-semibold text-gray-900 text-sm">Alex Chen</div><div class="text-xs text-gray-500">Indie Hacker</div></div>
+        </div>
+      </div>
+      <div class="card p-8 reveal shadow-sm">
+        <div class="text-yellow-400 text-lg tracking-wider">★★★★★</div>
+        <p class="mt-4 text-gray-700 leading-relaxed">"We connected Slack, GitHub, and Linear to Claude in under 5 minutes. Our team now has an AI project manager."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold">S</span>
+          <div><div class="font-semibold text-gray-900 text-sm">Sarah Miller</div><div class="text-xs text-gray-500">Engineering Lead</div></div>
+        </div>
+      </div>
+      <div class="card p-8 reveal shadow-sm">
+        <div class="text-yellow-400 text-lg tracking-wider">★★★★★</div>
+        <p class="mt-4 text-gray-700 leading-relaxed">"The auto-update feature saved us when Slack changed their API. One command and we were back online."</p>
+        <div class="mt-6 flex items-center gap-3">
+          <span class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">M</span>
+          <div><div class="font-semibold text-gray-900 text-sm">Mike Ross</div><div class="text-xs text-gray-500">Backend Engineer</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 text-center reveal">
+      <p class="text-sm text-gray-400 font-medium uppercase tracking-widest">Trusted by developers at</p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-gray-400 font-bold text-lg">
+        <span>Vercel</span><span>Linear</span><span>Notion</span><span>Stripe</span><span>Supabase</span><span>Raycast</span>
+      </div>
+      <div class="mt-10 inline-flex items-center gap-2.5 bg-gray-50 border border-gray-100 rounded-full px-5 py-2.5 text-sm font-medium text-gray-700">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="ping-ring absolute inline-flex h-full w-full rounded-full bg-green-500"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500 pulse-dot"></span>
+        </span>
+        <span id="live-counter">1,247</span>&nbsp;builders online now
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== WHY MCP VAULT ==================== -->
+<section class="bg-gray-50 py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Why Developers Pick MCP Vault</h2>
+    </div>
+
+    <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">⚡</div>
+        <h3 class="font-bold text-gray-900 text-lg">30-Second Setup</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">One command. No config files. No readme archaeology.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">🧠</div>
+        <h3 class="font-bold text-gray-900 text-lg">Context-Engineered</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">Hand-crafted claude.md files so Claude understands instantly.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">🛡️</div>
+        <h3 class="font-bold text-gray-900 text-lg">Safe &amp; Non-Destructive</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">Never overwrites your existing MCP config.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">🔄</div>
+        <h3 class="font-bold text-gray-900 text-lg">Lifetime Updates</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">Buy once. Run mcp-vault update forever.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">🔌</div>
+        <h3 class="font-bold text-gray-900 text-lg">Universal Compatibility</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">Claude, Cursor, Zed, any MCP client.</p>
+      </div>
+      <div class="card p-6 reveal">
+        <div class="text-3xl mb-4">⚖️</div>
+        <h3 class="font-bold text-gray-900 text-lg">Open-Source Honest</h3>
+        <p class="mt-2 text-gray-500 text-sm leading-relaxed">MIT/Apache standards. Full attribution.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== COMPARISON ==================== -->
+<section class="bg-white py-24">
+  <div class="max-w-5xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">A Different Category</h2>
+    </div>
+
+    <div class="mt-16 reveal overflow-x-auto rounded-2xl border border-gray-200 shadow-sm">
+      <table class="w-full min-w-[640px] text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50/70">
+            <th class="py-4 px-6 font-semibold text-gray-900">Feature</th>
+            <th class="py-4 px-6 font-semibold text-gray-500">DIY</th>
+            <th class="py-4 px-6 font-semibold text-gray-500">Other Kits</th>
+            <th class="py-4 px-6 font-bold text-violet-600 bg-violet-50/50">MCP Vault</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-600">
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Setup Time</td>
+            <td class="py-4 px-6">2–3 days</td>
+            <td class="py-4 px-6">1–2 hours</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">30 seconds</td>
+          </tr>
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Context Files</td>
+            <td class="py-4 px-6">Write your own</td>
+            <td class="py-4 px-6">Generic templates</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">✓ Hand-crafted</td>
+          </tr>
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Auto-Updates</td>
+            <td class="py-4 px-6">✗ Manual</td>
+            <td class="py-4 px-6">✗ Rare</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">✓ One command</td>
+          </tr>
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Auth Handling</td>
+            <td class="py-4 px-6">DIY OAuth</td>
+            <td class="py-4 px-6">Partial</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">✓ Pre-configured</td>
+          </tr>
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Servers Included</td>
+            <td class="py-4 px-6">0</td>
+            <td class="py-4 px-6">3–5</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">20+</td>
+          </tr>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="py-4 px-6 font-medium text-gray-900">Maintenance</td>
+            <td class="py-4 px-6">All on you</td>
+            <td class="py-4 px-6">Community-driven</td>
+            <td class="py-4 px-6 font-bold text-violet-600 bg-violet-50/30">✓ We handle it</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== URGENCY BAR ==================== -->
+<div class="bg-gradient-to-r from-violet-50 to-cyan-50 border-y border-violet-100 py-8">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
+    <div class="flex items-center gap-3 font-semibold text-gray-900">
+      <span class="text-xl">⏰</span> Launch Price Ends In:
+    </div>
+    <div class="flex items-center gap-2 font-mono">
+      <div class="count-box px-4 py-2.5 text-center"><span id="cd-h" class="text-2xl font-bold text-gray-900">23</span><div class="text-[10px] text-gray-500 uppercase tracking-wider">hrs</div></div>
+      <span class="text-violet-300 font-bold">:</span>
+      <div class="count-box px-4 py-2.5 text-center"><span id="cd-m" class="text-2xl font-bold text-gray-900">59</span><div class="text-[10px] text-gray-500 uppercase tracking-wider">min</div></div>
+      <span class="text-violet-300 font-bold">:</span>
+      <div class="count-box px-4 py-2.5 text-center"><span id="cd-s" class="text-2xl font-bold text-gray-900">59</span><div class="text-[10px] text-gray-500 uppercase tracking-wider">sec</div></div>
+    </div>
+    <div class="text-sm font-medium text-violet-700">Only 23 bundles left at this price</div>
+  </div>
+</div>
+
+<!-- ==================== PRICING ==================== -->
+<section id="pricing" class="bg-white py-24">
+  <div class="max-w-7xl mx-auto px-4 md:px-6">
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Pay Once. Connect Forever.</h2>
+      <p class="mt-5 text-lg text-gray-500 leading-relaxed">Lifetime access. All future servers. All updates. No subscriptions.</p>
+    </div>
+
+    <div class="mt-16 grid lg:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+
+      <!-- Starter -->
+      <div class="card p-8 reveal flex flex-col">
+        <h3 class="font-bold text-gray-900 text-lg">Starter</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+          <span class="text-4xl font-extrabold text-gray-900">$49</span>
+          <span class="text-lg text-gray-400 line-through">$99</span>
+        </div>
+        <ul class="mt-6 space-y-3 text-sm text-gray-600 flex-1">
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>5 essential servers</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Basic context files</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>CLI installer</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Community access</li>
+        </ul>
+        <a href="https://checkout.dodopayments.com/buy/pdt_0NixxbI643FSE7gnbS5yy?quantity=1" class="btn-outline mt-8 text-center py-3 px-6">Get Starter</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="card p-8 reveal flex flex-col relative border-violet-200 shadow-xl lg:-my-4 lg:py-12" style="border-width:1.5px; box-shadow: 0 4px 12px rgba(124,58,237,0.08), 0 24px 64px rgba(124,58,237,0.12);">
+        <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-violet-600 text-white text-xs font-bold uppercase tracking-wider rounded-full px-4 py-1.5 shadow-md">Most Popular</span>
+        <h3 class="font-bold text-gray-900 text-lg">Pro Bundle</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+          <span class="text-5xl font-extrabold grad-text">$99</span>
+          <span class="text-lg text-gray-400 line-through">$249</span>
+        </div>
+        <ul class="mt-6 space-y-3 text-sm text-gray-600 flex-1">
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span><span><strong class="text-gray-900">20+ servers</strong> — full vault</span></li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Hand-crafted claude.md context</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Lifetime auto-updates</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Private Discord community</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Priority support</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Full source code</li>
+        </ul>
+        <a href="https://checkout.dodopayments.com/buy/pdt_0NixxWyQeagvDMXgP8kim?quantity=1" class="btn-primary mt-8 text-center py-4 px-6 text-lg">Get Pro Bundle — $99</a>
+        <p class="mt-4 text-center text-xs text-gray-500">🎁 First 50 get free onboarding call</p>
+      </div>
+
+      <!-- Team -->
+      <div class="card p-8 reveal flex flex-col">
+        <h3 class="font-bold text-gray-900 text-lg">Team</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+          <span class="text-4xl font-extrabold text-gray-900">$199</span>
+          <span class="text-lg text-gray-400 line-through">$499</span>
+        </div>
+        <ul class="mt-6 space-y-3 text-sm text-gray-600 flex-1">
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Everything in Pro</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>5 team licenses</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Custom server requests</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>1-on-1 onboarding</li>
+          <li class="flex gap-2.5"><span class="text-violet-600 font-bold">✓</span>Private Slack support</li>
+        </ul>
+        <a href="https://checkout.dodopayments.com/buy/pdt_0NixxbI643FSE7gnbS5yy?quantity=1" class="btn-outline mt-8 text-center py-3 px-6">Get Team</a>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-gray-500 font-medium reveal">
+      <span class="flex items-center gap-2">🔒 SSL Secure</span>
+      <span class="flex items-center gap-2">⚡ Instant Delivery</span>
+      <span class="flex items-center gap-2">💬 24/7 Support</span>
+      <span class="flex items-center gap-2">🛡️ 30-Day Guarantee</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ==================== FAQ ==================== -->
+<section id="faq" class="bg-gray-50 py-24">
+  <div class="max-w-3xl mx-auto px-4 md:px-6">
+    <div class="text-center reveal">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Everything You Need to Know</h2>
+    </div>
+
+    <div class="mt-14 space-y-4">
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          What exactly do I get?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">Instant access to 20+ pre-configured MCP servers, the mcp-vault CLI, hand-crafted claude.md context files, and lifetime updates. Delivered to your inbox within 60 seconds of purchase.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          Do I need to know how to code?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">No. If you can copy-paste one command into a terminal, you're set. The CLI handles installation, auth, and client configuration automatically.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          Which MCP clients are supported?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">Claude Desktop, Claude Code, Cursor, Zed, and any client that implements the Model Context Protocol. The installer auto-detects which clients you have.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          How do updates work?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">Run <code class="font-mono text-sm bg-violet-50 text-violet-700 px-1.5 py-0.5 rounded">npx mcp-vault update</code> anytime. You get every new server and every fix we ship, forever — no subscription required.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          What's the refund policy?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">30-day money-back guarantee, no questions asked. If MCP Vault doesn't save you hours in the first month, email us and we'll refund you in full.</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-white rounded-xl border border-gray-100 reveal">
+        <button class="faq-toggle w-full flex items-center justify-between px-6 py-5 text-left font-semibold text-gray-900">
+          Is this affiliated with Anthropic?
+          <span class="faq-icon text-violet-600 text-2xl font-light leading-none ml-4 shrink-0">+</span>
+        </button>
+        <div class="faq-answer px-6">
+          <p class="pb-5 text-gray-500 leading-relaxed">No. MCP Vault is an independent product built on the open Model Context Protocol standard. We are not affiliated with or endorsed by Anthropic.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FINAL CTA ==================== -->
+<section class="bg-gradient-to-b from-white to-violet-50 py-24">
+  <div class="max-w-3xl mx-auto px-4 md:px-6 text-center reveal">
+    <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">Stop Building Servers.<br>Start Shipping.</h2>
+    <p class="mt-5 text-lg md:text-xl text-gray-500 leading-relaxed">20+ production-ready MCP servers. 30-second setup. Lifetime updates.</p>
+    <a href="https://checkout.dodopayments.com/buy/pdt_0NixxWyQeagvDMXgP8kim?quantity=1" class="btn-primary inline-flex items-center justify-center mt-10 text-xl py-5 px-10" style="border-radius:16px;">
+      Get MCP Vault — $99
+    </a>
+    <p class="mt-6 text-sm text-gray-500">🎁 First 50 buyers get free onboarding call · 30-day guarantee · Instant delivery</p>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="bg-white border-t border-gray-100 py-12">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <a href="#" class="flex items-center gap-2 font-extrabold"><span>🛡️</span><span class="grad-text">MCP Vault</span></a>
+    <div class="flex items-center gap-8 text-sm text-gray-500 font-medium">
+      <a href="#" class="hover:text-gray-900 transition-colors">Privacy</a>
+      <a href="#" class="hover:text-gray-900 transition-colors">Terms</a>
+      <a href="#" class="hover:text-gray-900 transition-colors">Contact</a>
+    </div>
+    <div class="flex items-center gap-4 text-gray-400">
+      <a href="#" aria-label="Twitter / X" class="hover:text-gray-900 transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z"/></svg>
+      </a>
+      <a href="#" aria-label="GitHub" class="hover:text-gray-900 transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.49 5.92.43.38.82 1.11.82 2.24v3.32c0 .32.21.7.82.58A12 12 0 0 0 12 .3z"/></svg>
+      </a>
+      <a href="#" aria-label="Discord" class="hover:text-gray-900 transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13 13 0 0 1-1.87-.9.08.08 0 0 1 0-.12c.12-.1.25-.19.37-.29a.07.07 0 0 1 .08 0 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08 0c.12.1.24.2.37.3a.08.08 0 0 1 0 .12 12.3 12.3 0 0 1-1.88.89.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6.02-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 md:px-6 mt-8 pt-8 border-t border-gray-50 text-center text-sm text-gray-400">
+    © 2026 MCP Vault. Not affiliated with Anthropic.
+  </div>
+</footer>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Navbar scroll state ---------- */
+  var navbar = document.getElementById('navbar');
+  function onScroll() {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Mobile drawer ---------- */
+  var drawer = document.getElementById('drawer');
+  var overlay = document.getElementById('overlay');
+  function setDrawer(open) {
+    drawer.classList.toggle('open', open);
+    overlay.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  document.getElementById('hamburger').addEventListener('click', function () { setDrawer(true); });
+  document.getElementById('drawer-close').addEventListener('click', function () { setDrawer(false); });
+  overlay.addEventListener('click', function () { setDrawer(false); });
+  document.querySelectorAll('.drawer-link').forEach(function (link) {
+    link.addEventListener('click', function () { setDrawer(false); });
+  });
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll('.faq-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.closest('.faq-item');
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function (o) { o.classList.remove('open'); });
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  /* ---------- Countdown: resets every 24h (to next midnight) ---------- */
+  var cdH = document.getElementById('cd-h'), cdM = document.getElementById('cd-m'), cdS = document.getElementById('cd-s');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var now = new Date();
+    var midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    var diff = Math.max(0, midnight - now);
+    cdH.textContent = pad(Math.floor(diff / 3600000));
+    cdM.textContent = pad(Math.floor(diff / 60000) % 60);
+    cdS.textContent = pad(Math.floor(diff / 1000) % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- Live counter drift ---------- */
+  var counterEl = document.getElementById('live-counter');
+  var count = 1247;
+  setInterval(function () {
+    count += Math.floor(Math.random() * 7) - 3;
+    if (count < 1180) count = 1180;
+    if (count > 1320) count = 1320;
+    counterEl.textContent = count.toLocaleString('en-US');
+  }, 4000);
+
+  /* ---------- Terminal typing loop ---------- */
+  var lines = document.querySelectorAll('#terminal .terminal-line');
+  var lineIdx = 0;
+  function showNextLine() {
+    if (lineIdx < lines.length) {
+      lines[lineIdx].classList.add('visible');
+      var isCommand = lines[lineIdx].textContent.trim().charAt(0) === '$';
+      lineIdx++;
+      setTimeout(showNextLine, isCommand ? 900 : 350);
+    } else {
+      // hold, then loop
+      setTimeout(function () {
+        lines.forEach(function (l) { l.classList.remove('visible'); });
+        lineIdx = 0;
+        setTimeout(showNextLine, 400);
+      }, 6000);
+    }
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    lines.forEach(function (l) { l.classList.add('visible'); });
+  } else {
+    setTimeout(showNextLine, 600);
+  }
+
+  /* ---------- Scroll-triggered reveal ---------- */
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+})();
+</script>
+</body>
+</html>
